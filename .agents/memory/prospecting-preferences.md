@@ -35,3 +35,6 @@ cross-channel unique-company count.
 ## Active MultiHub daily lead standard — 2026-10-31
 
 Use `prospect-os-workflow1/system/daily-27-policy.md` (based on the user's 2026-10-29 Drive evidence-image SOP) for the current 15 WA + 2 TG + 10 FB allocation, including three regulated retail **research-only** experiment slots within WA. Keep separate ICP_PASS / ASSET_READY / SEND_READY stages, current Drive-wide automatic presented-client deduplication and the saved revised natural-language first-contact style. Old 10+2 / 12+2 / 12+3 / 24+6 quotas are historical only. Preserve existing safeguards for evidence, legal contact, human recipient and no automatic sending.
+
+## User instruction — 2026-12-05
+Daily27 WA/TG/FB new client selection is verified-badge-only. Treat the genuine native verification checkmark on the intended account as a hard gate, not a bonus; see `prospect-os-workflow1/system/daily-27-policy.md` latest override. Unknown/nonverified prospects remain internal research only, no quota padding, all prior history and approval safeguards remain. User reports almost all blue-badge contacts replied except one; exact denominator and attributed sales outcomes are not established. Preserve old records and evaluate measured replies and payments separately.
