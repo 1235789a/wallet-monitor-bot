@@ -5,6 +5,9 @@ the existing company-first discovery, verification and deduplication foundation 
 strict buyer-intent mode. The current operating rules are in
 [system/buyer-intent-sprint.md](system/buyer-intent-sprint.md).
 
+Daily27's optional [Purchase Motivation V2.0 shadow observer](system/purchase-motivation-v2.md)
+records pre-contact purchase evidence and compares rankings alongside the active pipeline.
+
 The formal sample is exactly **30 companies: Track A 15 + Track B 15**, with
 **24 WhatsApp + 6 direct Telegram human-reachable routes**. Vertical targets are
 Web3 8, AI/software B2B 7, vape 5, alcohol/wine 5 and adult retail 5. Build at least
