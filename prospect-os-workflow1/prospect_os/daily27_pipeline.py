@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import sqlite3
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -41,6 +43,9 @@ from .icp_and_channel_gate import (
     verify_off_search_discovery,
 )
 from .outreach_qa_gate import evaluate_outreach_qa, generate_personalized_first_touch
+from .purchase_motivation_shadow import PurchaseMotivationShadow
+
+logger = logging.getLogger(__name__)
 
 
 class Daily27Pipeline:
@@ -52,6 +57,7 @@ class Daily27Pipeline:
         dedupe_engine: CrossChannelDedupeEngine | None = None,
         max_image_budget: int = 40,
         render_provisional_cards: bool = True,
+        purchase_motivation_shadow: PurchaseMotivationShadow | None = None,
     ) -> None:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -60,6 +66,7 @@ class Daily27Pipeline:
         self.dedupe = dedupe_engine or CrossChannelDedupeEngine()
         self.max_image_budget = max_image_budget
         self.render_provisional_cards = render_provisional_cards
+        self.purchase_motivation_shadow = purchase_motivation_shadow
 
     def run(
         self,
@@ -72,6 +79,7 @@ class Daily27Pipeline:
         seen_in_batch: set[str] = set()
 
         processed_records: list[CandidateRecord] = []
+        shadow_research_identities: set[tuple[str, str]] = set()
         partner_pool: list[CandidateRecord] = []
         retail_research_pool: list[CandidateRecord] = []
         rejected_or_hold_pool: list[CandidateRecord] = []
@@ -131,6 +139,9 @@ class Daily27Pipeline:
                 rejected_or_hold_pool.append(rec)
                 processed_records.append(rec)
                 continue
+
+            if self.purchase_motivation_shadow is not None:
+                shadow_research_identities.add((rec.original_prospect_id, normalize_domain_key(rec.canonical_domain)))
 
             # Mark research completed for verified B2B candidates with website facts
             rec.research_completed = bool(rec.official_url and (rec.observed_site_fact or rec.primary_service))
@@ -192,6 +203,7 @@ class Daily27Pipeline:
         # Regulated retail slots (1 wine, 1 vape, 1 adult) are tracked separately as RESEARCH_ONLY
         # and NEVER counted as sendable leads; core B2B candidates fill the sendable seats!
         allocated_primary: dict[str, list[CandidateRecord]] = {"WA": [], "TG": [], "FB": []}
+        legacy_rankings: dict[str, list[CandidateRecord]] = {}
         shortfalls: dict[str, int] = {}
 
         for ch, target_count in DAILY_QUOTA_TARGETS.items():
@@ -206,6 +218,7 @@ class Daily27Pipeline:
                 ),
                 reverse=True,
             )
+            legacy_rankings[ch] = qualified_sorted
             selected = qualified_sorted[:target_count]
             # If qualified candidates are fewer than target_count, fill remaining research slots from provisional pool
             # (strictly keeping their stage as HOLD and contact_qualified=False so they never fake SEND_READY!)
@@ -227,6 +240,14 @@ class Daily27Pipeline:
             # True contact-qualified shortfall vs target
             qualified_count = sum(1 for r in selected if r.contact_qualified)
             shortfalls[ch] = max(0, target_count - qualified_count)
+
+        if self.purchase_motivation_shadow is not None:
+            try:
+                self.purchase_motivation_shadow.record(
+                    as_of, legacy_rankings, processed_records, shadow_research_identities,
+                )
+            except (OSError, ValueError, sqlite3.Error) as exc:
+                logger.warning("Purchase motivation shadow output failed (%s)", type(exc).__name__)
 
         # Select the 3 regulated retail research slots (1 wine, 1 vape, 1 adult) for parallel tracking
         selected_retail: list[CandidateRecord] = []
