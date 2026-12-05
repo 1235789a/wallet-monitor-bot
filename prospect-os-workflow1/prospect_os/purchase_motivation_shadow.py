@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -16,6 +17,16 @@ from .purchase_motivation_feedback import contact_stop, open_store, save_snapsho
 
 def reject_nonfinite(value: str) -> None:
     raise ValueError(f"non-finite JSON constant: {value}")
+
+
+def _capture_matches(root: Path, proof: dict) -> bool:
+    try:
+        capture = (root / proof["capture_path"]).resolve()
+        return (capture.is_relative_to(root / "captures") and capture.is_file()
+                and capture.stat().st_size <= 2_000_000
+                and sha256(capture.read_bytes()).hexdigest() == proof["capture_sha256"])
+    except (AttributeError, KeyError, OSError, TypeError, ValueError):
+        return False
 
 
 class PurchaseMotivationShadow:
@@ -42,6 +53,13 @@ class PurchaseMotivationShadow:
                     raise ValueError(f"review {key} field {field} must be an array")
             if not isinstance(review.get("context", {}), dict):
                 raise ValueError(f"review {key} context must be an object")
+            if review.get("coverage_policy") == "purchase-radar-2.1":
+                base = manifest.resolve().parent
+                if not _capture_matches(base, review.get("identity_evidence") or {}):
+                    review["coverage"] = "partial"
+                for signal in review.get("signals", []):
+                    if isinstance(signal, dict) and not _capture_matches(base, signal):
+                        signal["reviewed"] = False
             self.reviews[key] = review
 
     def record(self, run_date: date, qualified: dict[str, list[CandidateRecord]],

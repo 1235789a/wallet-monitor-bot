@@ -143,11 +143,14 @@ def _read_signal(raw: dict, cutoff: datetime) -> dict:
     elif item.get("marketing_amount") is not None:
         raise ValueError("marketing amount belongs to a separate documented budget or spend signal")
     points = round(rule.points * GRADE_FACTORS[grade] * confidence)
+    relevance = item.get("service_relevance")
+    explicitly_unrelated = points > 0 and relevance in ("unrelated", "unknown")
     item.update(kind=kind, event_key=item["event_key"].strip().casefold(),
                 original_source_url=item.get("original_source_url", item["source_url"]),
                 expires_at=deadline.isoformat() if deadline else None,
                 dimension=rule.dimension, points=points, strong=strong,
-                disposition="expired" if deadline and cutoff >= deadline else "eligible")
+                disposition="expired" if deadline and cutoff >= deadline else
+                "unrelated" if explicitly_unrelated else "eligible")
     item["_dedupe"] = {
         ("id", item["event_key"]),
         ("kind_day", kind, occurred.date().isoformat()),
@@ -213,7 +216,22 @@ def assess_purchase_motivation(review: dict | None, *, cutoff: datetime,
         complete = (review.get("coverage") == "complete" and bool(review.get("reviewer", "").strip())
                     and bool(sources) and timedelta(0) <= cutoff - reviewed_at <= MAX_REVIEW_AGE
                     and (not evidence or any(item["disposition"] != "invalid" for item in evidence)))
+        if review.get("coverage_policy") == "purchase-radar-2.1":
+            identity = review.get("identity_evidence") or {}
+            complete = (
+                complete and evidence_url(identity["source_url"]) in sources
+                and bool(re.fullmatch(r"[0-9a-f]{64}", identity.get("capture_sha256", "")))
+                and reviewed_at - MAX_REVIEW_AGE <= timestamp(identity["verified_at"]) <= reviewed_at
+                and any(item["points"] > 0 and item.get("service_relevance") in ("direct", "adjacent")
+                        and item["kind"] not in {"documented_commercial_model", "documented_customer_value"}
+                        and evidence_url(item["source_url"]) in sources
+                        and re.fullmatch(r"[0-9a-f]{64}", item.get("capture_sha256", "")) for item in winners)
+            )
     except (AttributeError, KeyError, TypeError, ValueError):
+        complete = False
+    expired_only = (any(item["disposition"] == "expired" for item in evidence)
+                    and not any(item["points"] != 0 for item in winners))
+    if expired_only:
         complete = False
 
     penalties: dict[str, int] = {}
@@ -223,7 +241,10 @@ def assess_purchase_motivation(review: dict | None, *, cutoff: datetime,
             penalties[item["kind"]] = min(penalties.get(item["kind"], 0), item["points"])
             counted.append(item)
     for dimension, limit in WEIGHTS.items():
-        choices = [item for item in winners if item["dimension"] == dimension and item["points"] > 0]
+        choices = [item for item in winners if item["dimension"] == dimension and item["points"] > 0
+                   and (review.get("coverage_policy") != "purchase-radar-2.1"
+                        or (item.get("service_relevance") in ("direct", "adjacent")
+                            and re.fullmatch(r"[0-9a-f]{64}", str(item.get("capture_sha256") or ""))))]
         if choices:
             best = max(choices, key=lambda item: (item["points"], item["strong"], item["event_key"]))
             dimensions[dimension] = min(best["points"], limit)
@@ -245,6 +266,9 @@ def assess_purchase_motivation(review: dict | None, *, cutoff: datetime,
         "dimensions": dimensions if status == "SCORED" else dict.fromkeys(WEIGHTS),
         "penalties": penalties, "strong_signal_kinds": strong, "contact_stops": sorted(set(stops)),
         "counted_signal_kinds": sorted({item["kind"] for item in counted}),
+        "evidence_freshness": ("CURRENT" if any(item["points"] != 0 for item in winners)
+                               else "EXPIRED_ONLY" if expired_only
+                               else "UNKNOWN"),
         "evidence": evidence,
         "research": {key: review.get(key) for key in ("coverage", "reviewer", "reviewed_at", "sources_checked")},
         "context": {axis: contexts.get(axis) or "UNKNOWN" for axis in CONTEXT_AXES},

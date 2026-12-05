@@ -97,7 +97,8 @@ class ScoringTests(unittest.TestCase):
         score = assess(proof("active_procurement", day=65, service_relevance="direct"),
                        proof("observed_paid_ad", expires_at=NOW.date().isoformat()),
                        proof("acquisition_hiring", verified_at=(NOW + timedelta(minutes=1)).isoformat()))
-        self.assertEqual(score["score"], 0)
+        self.assertIsNone(score["score"])
+        self.assertEqual(score["evidence_freshness"], "EXPIRED_ONLY")
         self.assertEqual([item["disposition"] for item in score["evidence"]], ["expired", "expired", "invalid"])
 
     def test_syndication_and_same_event_across_dimensions(self):

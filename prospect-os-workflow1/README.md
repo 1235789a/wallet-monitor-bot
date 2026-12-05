@@ -7,6 +7,8 @@ strict buyer-intent mode. The current operating rules are in
 
 Daily27's optional [Purchase Motivation V2.0 shadow observer](system/purchase-motivation-v2.md)
 records pre-contact purchase evidence and compares rankings alongside the active pipeline.
+The [Purchase Signal Radar V2.1](system/purchase-signal-radar-v2.1.md) discovers
+and verifies public events and prepares a private matched commercial study.
 
 The formal sample is exactly **30 companies: Track A 15 + Track B 15**, with
 **24 WhatsApp + 6 direct Telegram human-reachable routes**. Vertical targets are
