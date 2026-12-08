@@ -1,5 +1,9 @@
 # Acquisition and outreach preferences
 
+## Mandatory first-touch V4.2 — 2026-12-08
+Before any first-contact production, including user-provided lists, 精做, 整客, WA/TG/FB and X DMs, read `.agents/skills/multihub-first-touch-v42/SKILL.md` from the current revision. It is the authoritative commercial-presentation and QA entry point; record the version and rule commit per prospect. Keep all stricter evidence/contact/history/approval safeguards and text-only scope. No automatic sends. The mandatory QA record is a review gate, not proof that runtime validation is deployed.
+
+
 Before acquisition or first-contact work, read
 `.agents/memory/prospecting-preferences.md` and the current allocation tracker.
 Automatically persist and exclude every delivered batch even if the user's next
