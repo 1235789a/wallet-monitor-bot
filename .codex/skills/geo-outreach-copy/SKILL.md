@@ -3,6 +3,10 @@ name: geo-outreach-copy
 description: Generate and review short evidence-grounded first-contact WhatsApp and Telegram messages for GEO / buyer-search visibility prospects.
 ---
 
+## Mandatory V4.2 entry (2026-12-08)
+Before producing a first-touch draft, read `.agents/skills/multihub-first-touch-v42/SKILL.md` at the current revision and use its commercial-value and paired-message rules with Humanizer. The upstream research stage must supply verified business facts and mapped test evidence; this copy stage must not invent them. Existing recipient_check/PRELOCK, source, contact, history, human review and no-send rules remain stricter gates. Record policy_version and rule_commit in per-prospect QA; QA_HOLD on missing required checks.
+
+
 # geo-outreach-copy
 
 For the user's 精做 workflow and automatic delivered-list deduplication, read
