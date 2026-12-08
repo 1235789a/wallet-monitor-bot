@@ -1,7 +1,7 @@
 # Acquisition and outreach preferences
 
-## Mandatory first-touch V4.2 — 2026-12-08
-Before any first-contact production, including user-provided lists, 精做, 整客, WA/TG/FB and X DMs, read `.agents/skills/multihub-first-touch-v42/SKILL.md` from the current revision. It is the authoritative commercial-presentation and QA entry point; record the version and rule commit per prospect. Keep all stricter evidence/contact/history/approval safeguards and text-only scope. No automatic sends. The mandatory QA record is a review gate, not proof that runtime validation is deployed.
+## Mandatory 整理首联 Skill V4.2 — 2026-12-08
+Before any first-contact production, including user-provided lists, 精做, 整客, WA/TG/FB and X DMs, read `.agents/skills/multihub-organize-first-touch/SKILL.md` from the current revision. Chinese invocation: 整理首联Skill; 整理Skill, 整客Skill and 首联Skill are compatibility aliases. It is the sole maintained end-to-end entry point for research, first-touch production, QA and chat/Drive delivery; record the version and rule commit per prospect. Keep all stricter evidence/contact/history/approval safeguards and text-only scope. No automatic sends. The mandatory QA record is a review gate, not proof that runtime validation is deployed.
 
 
 Before acquisition or first-contact work, read
@@ -9,7 +9,7 @@ Before acquisition or first-contact work, read
 Automatically persist and exclude every delivered batch even if the user's next
 message changes topic. Refining an existing prospect keeps its original ID.
 
-For 精做, apply
+For 精做, apply the canonical 整理首联 Skill, including
 `.codex/skills/geo-outreach-copy/references/precision-evidence.md`: execute deeper
 industry/company research, create real source-backed evidence images and their
 matching captions, and save the ready-to-send pack to Google Drive. Do not invent
