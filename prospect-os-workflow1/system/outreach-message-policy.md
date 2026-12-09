@@ -4,6 +4,18 @@
 整理首联Skill是唯一维护的总入口；旧整理Skill、整客Skill和首联Skill均兼容指向它。每次首联生成前读取 `.agents/skills/multihub-organize-first-touch/SKILL.md` 当前版本。V4.2 固定商业机会型图、真实业务优势与 AI 实测逐项对应、证据导出的可选量化指标及配套话术；逐客户记录版本、规则提交及 QA。仅覆盖旧有首联商业呈现与文案表达的冲突部分，不覆盖更严格的 PRELOCK、真实性、联系权限、渠道、历史去重和人工审核。缺证据不编造，未测不填零，不自动发送。未部署运行时校验前不得声称已全自动强制执行。
 
 
+
+## 2026-12-09 — dual-lane production / 双轨首联 (workflow_revision=DUAL_LANE_20261209)
+
+The canonical 整理首联 Skill controls full-list/image-first internal production. The following distinction supersedes earlier drafting-mode wording ONLY for the private, operator-review material lane. It does not relax outreach, consent, PRELOCK, evidence, history, restricted-industry or no-send rules. Daily27 research-only/text-only scope is unchanged.
+
+- `value_first_draft`: private, NOT FOR SENDING / 仅供内部审核. For each eligible identified company in a full production batch, prepare one best evidence-grounded commercial first-touch draft independently of unresolved recipient/route/history clearance. Explain MultiHub's service in plain language (help relevant potential buyers discover the company via AI recommendations), one specific verified buyer context, at most one scoped actual observation if valid and eligible for the hypothetical cleared-recipient scenario, and one easy question. Default 25–45 words/local equivalent; shorter if natural, existing hard caps apply. Never invent evidence or promise outcomes. If evidence is missing, use only verified facts and service description, mark evidence pending; do not present as completed image-first pair. Do not create outreach materials for known refusals/DNC, confirmed historical exclusions, prohibited or ineligible businesses; research-only remains research-only. Unknown history remains HOLD. No recipient gate is silently passed.
+- `recipient_check_draft`: separate, optional only when the existing policy permits a suitable business route and recipient-check intent. Transparent service identity, one role-confirmation question, no buyer-search pitch or gap claim. Never use support/order/booking/bot-only routes. It is not the value-first draft, not a completed commercial pair, and not a send authorization.
+- `recommended_first_message` (outbound selection): only the currently permitted route/PRELOCK-specific draft, or null when not authorized/unknown. Existing stricter rules apply to every actual outreach recommendation; a private value draft is never automatically selected, pasted to the platform, or represented as send-ready. Actual sending remains prohibited by this workflow.
+- `message` in a new full-production review pair/chat block is the selected `value_first_draft` for private operator review, explicitly labelled NOT FOR SENDING when held. It must not be populated with recipient-check copy. Keep `recipient_check_draft`, `recommended_first_message`, `message_intent`, `message_quality`, `value_draft_status`, `contact_qa_status`, `history_dedupe_status`, `send_ready` separate. Do not overload a legacy outbound field with internal-only copy. Preserve old rows and IDs.
+- Generate two internal variants for the permitted private value intent (observation-first and buyer-context-first), Humanizer and existing scorecard, at most two rewrites, select one. A hard failure always holds; 90+ with no hard failure passes copy review, 80–89 rewrite and report review required if unresolved, below 80 hold. Route-related hard failures apply to outbound selection, not private copy quality; claim/evidence and all business eligibility checks still apply. Do not claim an attachment is present or ask to send an image already attached. Record attachment state separately. No boilerplate role question in a value draft.
+- Run material production and contact/history/permission verification independently, joining by original ID at release. If blocked, record exact stage, evidence, next action and continue other companies; do not mark asset complete merely because research or role-check text exists. Count value drafts, real evidence images, matched review pairs, QA and SEND_READY separately. No automatic sending, no quota change, no image template change. 
+
 ## 用户追加：自动去重与精做证据图（2026-10-24）
 
 每批已发给用户的客户自动落入“已提供”去重台账；用户下一条要下一批或切换话题也不得重复提供。已提供不等于已联系或已回复。精做旧客户保留原编号，不新增计数，拒绝联系的对象始终排除。
@@ -14,7 +26,7 @@
 
 本阶段只做 research → prepare draft → human review，绝不发送。Buyer Priority Rating 衡量潜客，不得与 message_quality 混用。
 
-## 写作前
+## 写作前（以下 recipient_check / PRELOCK 限制控制 outbound selection；private value-first production 按上方双轨规则）
 
 只读取 prospect record 已有的官网、买家查询、竞品/可见性、决策人、活跃度和 PRELOCK 证据；不在写话术时重新研究，也不补猜测。每个可核验陈述都要能回指 evidence id、来源 URL 与证据状态。
 
