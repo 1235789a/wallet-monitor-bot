@@ -15,3 +15,12 @@ Required cases for Work/Codex and any future runtime wiring:
 10. Two internal candidates, Humanizer review and scorecard; one selected value draft, no unresolved placeholders, one CTA, hard fail held. Check MultiHub's commercial value is intelligible without reading the image.
 
 Before formal release, test both existing pairing/delivery validators, record actual results and unresolved implementation gaps. No claim of universal automated enforcement until runtime wiring and regression tests pass. Preserve append-only history and exact evidence hashes.
+
+## Commercial semantic regression cases (COMMERCIAL_QA_20261209)
+11. English and Russian buyer-assistance phrases, including polished rewrites and mistranslations: SERVICE_DIRECTION FAIL even with high language scores. Correct recipient-enterprise benefit passes direction only.
+12. Report teaser with no enterprise offer: OFFER_CLARITY FAIL; useful distinct follow-up with clear offer may pass. Already-attached image re-request: INTENT_AND_CTA FAIL. No universal CTA script.
+13. Positive and missing-evidence cases: no forced gap or invented count; evidence-pending text cannot count as a finished image pair.
+14. Candidate scores must total the seven current dimensions (100 maximum), hard fail/unknown overrides any score, <90 after permitted rewrites remains held. Missing review cannot count as COPY_QA_PASS.
+15. Humanizer applied to both, separate semantic review and honest reviewer method, exact chosen copy and faithful translation recorded; changing text invalidates stale approval. Recipient-check and permission-only modes remain unchanged.
+16. Resume with legacy scores: preserve source evidence/IDs, re-review value copy under current version before counting it as passed; no automatic permission or send.
+These are acceptance specifications, not executed semantic or runtime tests. Read `.agents/skills/multihub-organize-first-touch/references/commercial-copy-qa.md` for the full criteria.
