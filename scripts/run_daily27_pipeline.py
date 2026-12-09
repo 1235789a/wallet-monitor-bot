@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from prospect_os.cross_channel_dedupe import CrossChannelDedupeEngine
 from prospect_os.daily27_pipeline import Daily27Pipeline
 from prospect_os.fb_activity_gate import apply_fb_activity_manifest
+from prospect_os.purchase_motivation_shadow import PurchaseMotivationShadow
 from prospect_os.wa_activity_gate import apply_wa_activity_manifest
 from prospect_os.raw_pool_loader import load_all_raw_and_checkpoint_candidates
 from validate_daily27_production import validate_production_pack
@@ -99,6 +100,10 @@ def main() -> int:
     )
     parser.add_argument("--wa-activity-manifest", type=Path, default=None,
                         help="Reviewed dated company activity evidence for WA 60-day gate")
+    parser.add_argument("--purchase-motivation-shadow-dir", type=Path,
+                        help="Opt-in private output directory for purchase motivation snapshots and ranks")
+    parser.add_argument("--purchase-motivation-manifest", type=Path,
+                        help="Private reviewed purchase-signal JSON for the shadow observer")
     parser.add_argument(
         "--max-image-budget",
         type=int,
@@ -124,11 +129,22 @@ def main() -> int:
     wa_activity_path = args.wa_activity_manifest or args.downloads_dir / "wa_activity_evidence.json"
     wa_activity_imported = apply_wa_activity_manifest(candidates, wa_activity_path) if wa_activity_path.is_file() else 0
 
+    shadow = None
+    if args.purchase_motivation_shadow_dir is not None:
+        try:
+            shadow = PurchaseMotivationShadow(args.purchase_motivation_shadow_dir,
+                                              args.purchase_motivation_manifest)
+        except (OSError, ValueError) as exc:
+            print(f"Purchase motivation shadow manifest unavailable ({type(exc).__name__})", file=sys.stderr)
+    elif args.purchase_motivation_manifest is not None:
+        print("Purchase motivation shadow requires an explicit private output directory", file=sys.stderr)
+
     pipeline = Daily27Pipeline(
         output_dir=args.output_dir,
         dedupe_engine=dedupe_engine,
         max_image_budget=args.max_image_budget,
         render_provisional_cards=True,
+        purchase_motivation_shadow=shadow,
     )
     report = pipeline.run(candidates, run_date=args.date)
     validation = validate_production_pack(report, check_png_files=True)

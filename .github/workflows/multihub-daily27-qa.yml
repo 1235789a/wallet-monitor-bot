@@ -19,6 +19,10 @@ on:
       - "scripts/run_wa_website_preflight.py"
       - "requirements-wa-preflight.txt"
       - "prospect-os-workflow1/test_outreach*.py"
+      - "prospect-os-workflow1/test_purchase_motivation.py"
+      - "prospect-os-workflow1/test_purchase_radar.py"
+      - "prospect-os-workflow1/radar_cli.py"
+      - "prospect-os-workflow1/purchase_motivation_cli.py"
   workflow_dispatch:
 jobs:
   unit-tests:
@@ -36,6 +40,9 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_validate_daily_evidence.py" -v
       - name: Test new Daily27 pipeline
         run: python scripts/test_daily27_runtime.py
+      - name: Test purchase motivation shadow and outcome attribution
+        working-directory: prospect-os-workflow1
+        run: python -m unittest test_purchase_motivation test_purchase_radar -v
       - name: Test WA website preflight (offline fixtures)
         run: python scripts/test_wa_website_preflight.py
       - name: Test WA strict intake and history precheck

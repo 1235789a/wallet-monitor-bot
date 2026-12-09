@@ -1,5 +1,11 @@
 # Precision first-contact evidence packs
 
+Purchase Signal Radar `skill-handoff.json` can provide a dated source excerpt,
+original URL and raw public capture SHA-256. Match the original prospect ID
+and recheck the source before selecting one company fact. An HTML capture and
+a proposed buyer question do not establish a live AI answer or an evidence
+image. Use the normal capture, preview and human review gates below.
+
 These explicit user instructions, recorded 2026-10-24, extend normal drafting.
 
 ## Automatic allocation memory
